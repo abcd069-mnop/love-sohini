@@ -57,6 +57,86 @@
         .heartbeat {
             animation: heartbeat 1.5s ease-in-out infinite;
         }
+        /* New styles for the 10 Reasons game */
+        .dots-container {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(to bottom right, #6D28D9, #EC4899);
+            border-radius: 1rem;
+            overflow: hidden;
+            margin-top: 1rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .glowing-dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #FBBF24;
+            animation: glow 2s infinite alternate;
+            transition: all 0.3s ease;
+        }
+        .glowing-dot:hover {
+            transform: scale(1.5);
+        }
+        .glowing-dot.collected {
+            background-color: #FBBF24;
+            box-shadow: 0 0 10px #FBBF24;
+            animation: none;
+            cursor: default;
+            opacity: 0.7;
+        }
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #FBBF24;
+            }
+            to {
+                box-shadow: 0 0 20px #fff, 0 0 30px #FBBF24, 0 0 40px #FBBF24;
+            }
+        }
+        .modal {
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 1rem;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            position: relative;
+            animation: zoomIn 0.3s ease;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #888;
+        }
+        .close-button:hover {
+            color: #000;
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center text-gray-800">
@@ -115,7 +195,7 @@
             <header class="text-center mb-10">
                 <h1 class="font-playfair text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600">Happy Birthday, Sohini!</h1>
                  <!-- Image Placeholder -->
-                <img src="photo.jpg" alt="A photo of the beautiful birthday girl" class="mx-auto my-2 h-50 rounded-full border-4 border-white shadow-lg">
+                <img src="photo.jpg" alt="A photo of the beautiful birthday girl" class="mx-auto my-6 h-50 rounded-full border-4 border-white shadow-lg">
                 <p class="text-lg text-gray-600 mt-2">My Dearest Love,</p>
             </header>
 
@@ -143,62 +223,16 @@
                     </div>
                 </div>
             </section>
-
-            <!-- Interactive Promises Section -->
-             <section class="mb-12">
-                <h2 class="font-playfair text-3xl text-center font-bold text-pink-700 mb-8">My Promises to You (In Action)</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <!-- Promise 1 -->
-                    <div class="card-container h-48">
-                        <div class="card relative w-full h-full">
-                            <div class="card-front absolute w-full h-full bg-pink-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
-                                <div class="text-4xl mb-2">😠/😊</div>
-                                <p class="font-semibold">Handle Mood Swings</p>
-                            </div>
-                            <div class="card-back absolute w-full h-full bg-pink-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
-                                <p>Will always respond with hugs, patience, and your favorite food!</p>
-                            </div>
-                        </div>
-                    </div>
-                     <!-- Promise 2 -->
-                    <div class="card-container h-48">
-                        <div class="card relative w-full h-full">
-                            <div class="card-front absolute w-full h-full bg-purple-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
-                                <div class="text-4xl mb-2">🙇‍♂️</div>
-                                <p class="font-semibold">Always Say Sorry</p>
-                            </div>
-                            <div class="card-back absolute w-full h-full bg-purple-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
-                                <p>Because your happiness is more important than my ego. Period.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Promise 3 -->
-                    <div class="card-container h-48">
-                        <div class="card relative w-full h-full">
-                            <div class="card-front absolute w-full h-full bg-rose-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
-                                 <div class="text-4xl mb-2">❤️>🎮</div>
-                                <p class="font-semibold">You > Everything</p>
-                            </div>
-                            <div class="card-back absolute w-full h-full bg-rose-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
-                                <p>No game, show, or thing will ever be more important than you.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Promise 4 -->
-                     <div class="card-container h-48">
-                        <div class="card relative w-full h-full">
-                            <div class="card-front absolute w-full h-full bg-teal-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
-                                 <div class="text-4xl mb-2">🕷️💪</div>
-                                <p class="font-semibold">Your Protector</p>
-                            </div>
-                            <div class="card-back absolute w-full h-full bg-teal-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
-                                <p>Forever at your service to fight off creepy crawlies and stubborn lids.</p>
-                            </div>
-                        </div>
-                    </div>
+            
+            <!-- 10 Reasons Section -->
+            <section id="reasons-section" class="mb-12 text-center">
+                <h2 class="font-playfair text-3xl font-bold text-pink-700 mb-2">10 Little Reasons I Adore You</h2>
+                <p class="text-gray-600 mb-2">Tap a glowing dot to reveal a reason. <span id="reasons-counter">Collect them all ✨</span></p>
+                <div class="dots-container">
+                    <!-- Dots will be generated by JS -->
                 </div>
             </section>
-            
+
             <!-- Final Message -->
             <footer class="text-center mt-10">
                 <p class="text-2xl font-playfair italic text-gray-700">"For all the times I've fallen for you, today I fall a little bit more."</p>
@@ -207,6 +241,14 @@
                 </div>
                 <p class="text-lg font-semibold mt-4">With all my love, forever and always.</p>
             </footer>
+        </div>
+    </div>
+
+    <!-- Modal for Reasons -->
+    <div id="reason-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <p id="reason-text" class="text-xl font-playfair"></p>
         </div>
     </div>
 
@@ -285,11 +327,69 @@
             }, 4000);
         }
 
+        // --- New code for 10 Reasons Game ---
+        const reasons = [
+            'You laugh at my worst jokes and make them feel like award-winning comedy.',
+            'Your eyes do that sparkly thing when you’re excited — it’s illegal how pretty that is.',
+            'You make even boring days feel like an adventure.',
+            'You choose the best food (not Tooty Frooty like me).',
+            'You’re strong, sensitive, and stubborn in all the right ways.',
+            'You make me want to be kinder, braver, better — every day.',
+            'Your hugs reset my entire nervous system (the only reason I felt alive after the Visteon tragedy).',
+            'You look good in my hoodie. Correction: my hoodie looks good on you.',
+            'Your mood swings? I call them plot twists. 10/10 entertainment.',
+            'Because it’s you. It’s always you.'
+        ];
+
+        let collectedCount = 0;
+        const totalReasons = 10;
+        const modal = document.getElementById('reason-modal');
+        const reasonText = document.getElementById('reason-text');
+        const reasonsCounter = document.getElementById('reasons-counter');
+
+        function createDots() {
+            const container = document.querySelector('.dots-container');
+            // Prevent creating dots multiple times
+            if (container.childElementCount > 0) return;
+            
+            for (let i = 0; i < totalReasons; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'glowing-dot';
+                dot.style.top = `${Math.random() * 85 + 5}%`; // 5% to 90%
+                dot.style.left = `${Math.random() * 85 + 5}%`; // 5% to 90%
+                dot.setAttribute('data-index', i);
+                dot.onclick = () => showReason(dot, i);
+                container.appendChild(dot);
+            }
+        }
+
+        function showReason(dotElement, index) {
+            reasonText.textContent = reasons[index];
+            modal.classList.add('show');
+            
+            // Check if the dot is already collected
+            if (!dotElement.classList.contains('collected')) {
+                dotElement.classList.add('collected');
+                collectedCount++;
+                reasonsCounter.textContent = `Collected ${collectedCount}/${totalReasons}!`;
+                if (collectedCount === totalReasons) {
+                    setTimeout(() => {
+                        reasonsCounter.innerHTML = 'You found them all! You have my whole heart ❤️';
+                    }, 500);
+                }
+            }
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+        }
+
+
         // Initially show the gate screen
         document.addEventListener('DOMContentLoaded', () => {
             showScreen(gateScreen);
+            createDots();
         });
     </script>
 </body>
 </html>
-
