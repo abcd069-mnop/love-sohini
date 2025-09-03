@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Day</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #FDF2F8; /* Light pink background */
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .gate-screen, .captcha-screen, .loading-screen, .main-content {
+            display: none; /* Hide all sections initially */
+        }
+        .active {
+            display: flex;
+        }
+        /* Custom animation for the progress bar */
+        @keyframes progress-overflow {
+            0% { width: 0%; background-color: #F472B6; }
+            100% { width: 100%; background-color: #EC4899; }
+        }
+        .progress-bar-inner {
+            animation: progress-overflow 4s linear forwards;
+        }
+        /* Card flip animation */
+        .card-container {
+            perspective: 1000px;
+        }
+        .card {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-container:hover .card {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        /* Heartbeat animation */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .heartbeat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center text-gray-800">
+
+    <!-- Screen 1: The Gate -->
+    <div id="gate" class="gate-screen active flex-col items-center justify-center text-center p-8 w-full max-w-md mx-auto">
+        <h1 class="font-playfair text-4xl md:text-5xl font-bold text-pink-600 mb-4">A Secret Message Awaits</h1>
+        <p class="text-lg text-gray-600 mb-8">This page is reserved for someone very special. Please confirm your identity.</p>
+        <input type="text" id="nameInput" placeholder="Enter your first name" class="w-full px-4 py-3 border-2 border-pink-200 rounded-lg text-center text-lg focus:outline-none focus:border-pink-500 transition-colors">
+        <button onclick="checkName()" class="mt-6 bg-pink-500 text-white font-bold py-3 px-8 rounded-full hover:bg-pink-600 transition-transform transform hover:scale-105 shadow-lg">Enter</button>
+        <p id="gate-error" class="text-red-500 mt-4 h-6"></p>
+    </div>
+
+    <!-- Screen 2: The Captcha -->
+    <div id="captcha" class="captcha-screen flex-col items-center justify-center text-center p-8 w-full max-w-lg mx-auto">
+        <h2 class="font-playfair text-3xl md:text-4xl font-bold text-pink-600 mb-4">Just one more thing...</h2>
+        <p class="text-lg text-gray-600 mb-8">To prove you're the real Sohini, answer this simple question:</p>
+        <p class="text-xl font-semibold mb-8">How is your relationship with trains?</p>
+        <div class="grid grid-cols-2 gap-4 md:gap-6">
+            <!-- Correct Answer -->
+            <div onclick="checkCaptcha(true)" class="cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl hover:scale-105 transition-transform transform border-2 border-transparent hover:border-pink-400">
+                <div class="text-6xl">😠</div>
+                <p class="mt-2 font-medium">Not a fan...</p>
+            </div>
+            <!-- Wrong Answers -->
+            <div onclick="checkCaptcha(false)" class="cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl hover:scale-105 transition-transform transform border-2 border-transparent hover:border-pink-400">
+                <div class="text-6xl">😍</div>
+                <p class="mt-2 font-medium">Love them!</p>
+            </div>
+            <div onclick="checkCaptcha(false)" class="cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl hover:scale-105 transition-transform transform border-2 border-transparent hover:border-pink-400">
+                <div class="text-6xl">😴</div>
+                <p class="mt-2 font-medium">They're okay for a nap.</p>
+            </div>
+             <div onclick="checkCaptcha(false)" class="cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl hover:scale-105 transition-transform transform border-2 border-transparent hover:border-pink-400">
+                <div class="text-6xl">🤔</div>
+                <p class="mt-2 font-medium">It's complicated.</p>
+            </div>
+        </div>
+        <p id="captcha-error" class="text-red-500 mt-6 h-6 font-semibold"></p>
+    </div>
+
+    <!-- Screen 3: The Loading Screen -->
+    <div id="loading" class="loading-screen flex-col items-center justify-center text-center p-8 w-full max-w-md mx-auto">
+        <h2 class="font-playfair text-3xl font-bold text-pink-600 mb-4">Access Granted!</h2>
+        <p id="loading-text" class="text-lg text-gray-600 mb-6">Loading my love for you... <span id="progress-percentage">0%</span></p>
+        <div class="w-full bg-pink-200 rounded-full h-6 shadow-inner">
+            <div id="progress-bar" class="bg-pink-500 h-6 rounded-full progress-bar-inner"></div>
+        </div>
+        <p id="overflow-message" class="text-xl font-playfair font-bold text-red-500 mt-6 h-6 opacity-0 transition-opacity duration-1000"></p>
+    </div>
+
+    <!-- Screen 4: The Main Content -->
+    <div id="main" class="main-content hidden flex-col items-center justify-center p-4 md:p-8 w-full">
+        <div class="w-full max-w-5xl mx-auto bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl p-6 md:p-10">
+            <!-- Header -->
+            <header class="text-center mb-10">
+                <h1 class="font-playfair text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600">Happy Birthday, Sohini!</h1>
+                 <!-- Image Placeholder -->
+                <img src="photo.jpg" alt="A photo of the beautiful birthday girl" class="mx-auto my-2 h-50 rounded-full border-4 border-white shadow-lg">
+                <p class="text-lg text-gray-600 mt-2">My Dearest Love,</p>
+            </header>
+
+            <!-- Terms and Conditions Section -->
+            <section class="mb-12">
+                 <div class="bg-gradient-to-br from-rose-50 to-pink-100 border-4 border-dashed border-pink-300 rounded-xl p-6 md:p-8 text-center shadow-lg">
+                    <h2 class="font-playfair text-3xl font-bold text-pink-700 mb-6">Our Unofficial, Unbreakable Contract</h2>
+                    <div class="text-left space-y-5">
+                        <p><strong>Lifetime Love Guarantee:</strong> I promise to love you and annoy you more every single day, no matter how much you get angry with me.</p>
+                        <p><strong>Mood Swing Insurance Policy:</strong> I officially agree to accept, embrace, and fix all your mood swings — from your every “Kichuna” to my “Ki hoyeche ?” and every “Chaina tor Sorry” after I mess up.</p>
+                        <p><strong>Apology Clause:</strong> I hereby pre-apologize for all the times I will (definitely) do something dumb, and promise to say sorry with sincerity (and pastries).</p>
+                        <p><strong>Unlimited Hugs Subscription:</strong> You shall receive free, lifetime access to unlimited hugs, cuddles, and forehead kisses.</p>
+                        <p><strong>Cha & Sutta Check:</strong> In case of emergencies (bad days, boredom, or random cravings), I pledge to immediately arrive before your hostel gate for a chai sutta break.</p>
+                        <p><strong>Patience Protocol:</strong> I promise to listen even when I don’t understand, nod wisely at your rants, and also TRY to make you feel good every single time.</p>
+                        <p><strong>Forever +1 Guarantee:</strong> You are, and always will be, my default “+1” for all events, parties, and even boring office dinners [Wipro maybe :)].</p>
+                        <p><strong>Eternal Laughter Pact:</strong> I commit to making you laugh even when you don’t want to, with lame jokes, weird faces, and endless memes.</p>
+                        <p><strong>Soulmate Security Agreement:</strong> This contract has no expiry, no cancellation policy, and is valid across all timelines, parallel universes, and lifetimes.</p>
+                        <p><strong>Love Above All:</strong> Above all terms, I promise to love you Truly, Madly, Deeply and forever — with no exceptions.</p>
+                        <hr class="my-6 border-pink-200">
+                        <p class="italic"><strong>P.S.:</strong> I don’t think I’ll ever be able to stop annoying you with my singing and also I do need you to mandatorily join me and sing along, failure to do so may result in severe consequences (me crying dramatically).</p>
+                    </div>
+                    <div class="mt-8">
+                        <p class="font-playfair text-xl italic text-pink-800">Signed with all my love,</p>
+                        <p class="font-playfair text-3xl mt-2">Soham</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Interactive Promises Section -->
+             <section class="mb-12">
+                <h2 class="font-playfair text-3xl text-center font-bold text-pink-700 mb-8">My Promises to You (In Action)</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Promise 1 -->
+                    <div class="card-container h-48">
+                        <div class="card relative w-full h-full">
+                            <div class="card-front absolute w-full h-full bg-pink-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
+                                <div class="text-4xl mb-2">😠/😊</div>
+                                <p class="font-semibold">Handle Mood Swings</p>
+                            </div>
+                            <div class="card-back absolute w-full h-full bg-pink-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
+                                <p>Will always respond with hugs, patience, and your favorite food!</p>
+                            </div>
+                        </div>
+                    </div>
+                     <!-- Promise 2 -->
+                    <div class="card-container h-48">
+                        <div class="card relative w-full h-full">
+                            <div class="card-front absolute w-full h-full bg-purple-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
+                                <div class="text-4xl mb-2">🙇‍♂️</div>
+                                <p class="font-semibold">Always Say Sorry</p>
+                            </div>
+                            <div class="card-back absolute w-full h-full bg-purple-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
+                                <p>Because your happiness is more important than my ego. Period.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Promise 3 -->
+                    <div class="card-container h-48">
+                        <div class="card relative w-full h-full">
+                            <div class="card-front absolute w-full h-full bg-rose-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
+                                 <div class="text-4xl mb-2">❤️>🎮</div>
+                                <p class="font-semibold">You > Everything</p>
+                            </div>
+                            <div class="card-back absolute w-full h-full bg-rose-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
+                                <p>No game, show, or thing will ever be more important than you.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Promise 4 -->
+                     <div class="card-container h-48">
+                        <div class="card relative w-full h-full">
+                            <div class="card-front absolute w-full h-full bg-teal-200 rounded-xl flex flex-col items-center justify-center p-4 text-center shadow-lg">
+                                 <div class="text-4xl mb-2">🕷️💪</div>
+                                <p class="font-semibold">Your Protector</p>
+                            </div>
+                            <div class="card-back absolute w-full h-full bg-teal-500 text-white rounded-xl flex items-center justify-center p-4 text-center shadow-lg">
+                                <p>Forever at your service to fight off creepy crawlies and stubborn lids.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Final Message -->
+            <footer class="text-center mt-10">
+                <p class="text-2xl font-playfair italic text-gray-700">"For all the times I've fallen for you, today I fall a little bit more."</p>
+                <div class="text-pink-500 text-5xl mt-6 heartbeat">
+                    ❤️
+                </div>
+                <p class="text-lg font-semibold mt-4">With all my love, forever and always.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Get all the screen elements
+        const gateScreen = document.getElementById('gate');
+        const captchaScreen = document.getElementById('captcha');
+        const loadingScreen = document.getElementById('loading');
+        const mainContent = document.getElementById('main');
+
+        function showScreen(screen) {
+            gateScreen.classList.remove('active');
+            captchaScreen.classList.remove('active');
+            loadingScreen.classList.remove('active');
+            mainContent.classList.remove('active', 'hidden');
+            mainContent.style.display = 'none'; // Ensure it's hidden with JS
+
+            screen.classList.add('active');
+            if(screen === mainContent) {
+                screen.style.display = 'flex'; // Use flex for main content
+            }
+        }
+
+        function checkName() {
+            const nameInput = document.getElementById('nameInput');
+            const errorMsg = document.getElementById('gate-error');
+            if (nameInput.value.trim().toLowerCase() === 'sohini') {
+                errorMsg.textContent = '';
+                showScreen(captchaScreen);
+            } else {
+                errorMsg.textContent = 'Access Denied. Only Sohini can enter.';
+            }
+        }
+
+        function checkCaptcha(isCorrect) {
+            const errorMsg = document.getElementById('captcha-error');
+            if (isCorrect) {
+                errorMsg.textContent = '';
+                showScreen(loadingScreen);
+                startLoading();
+            } else {
+                errorMsg.textContent = 'Sorry, this website is only for my love, Sohini!';
+            }
+        }
+
+        function startLoading() {
+            const progressBar = document.getElementById('progress-bar');
+            const loadingText = document.getElementById('loading-text');
+            const overflowMessage = document.getElementById('overflow-message');
+            const percentageText = document.getElementById('progress-percentage');
+            
+            let percentage = 0;
+            const interval = setInterval(() => {
+                percentage++;
+                if (percentage <= 100) {
+                    percentageText.textContent = `${percentage}%`;
+                }
+                if (percentage >= 100) {
+                    clearInterval(interval);
+                }
+            }, 38);
+
+
+            // This timeout will run after the 4s animation of the progress bar
+            setTimeout(() => {
+                loadingText.textContent = 'Calculating...'
+                percentageText.textContent = ''; // Hide percentage
+                progressBar.style.backgroundColor = '#EF4444'; // Turn red for error
+                overflowMessage.textContent = 'ERROR: Love value too high to quantify!';
+                overflowMessage.style.opacity = '1';
+
+                // Wait a bit more before showing the main content
+                setTimeout(() => {
+                     showScreen(mainContent);
+                }, 2000); // 2 seconds after error message
+            }, 4000);
+        }
+
+        // Initially show the gate screen
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen(gateScreen);
+        });
+    </script>
+</body>
+</html>
+
